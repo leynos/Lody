@@ -1,8 +1,5 @@
 import { SessionId } from '@lody/shared';
-import {
-  LORO_WASM_MAX_HEAP_BYTES,
-  LORO_WASM_MAX_LINEAR_BYTES,
-} from '@lody/shared/loro-wasm-budget';
+import { LORO_WASM_MAX_HEAP_BYTES, LORO_WASM_MAX_LINEAR_BYTES } from '@/lib/loro/wasm-budget';
 import { Logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/format-error';
 import {

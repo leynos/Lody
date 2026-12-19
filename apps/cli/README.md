@@ -201,6 +201,31 @@ the Native SQLite import; regular setup and recovery each keep a 30-second limit
 Vitest reports recovery's test-body duration separately from the file duration,
 which also includes setup. This is a scale regression test, not a network benchmark.
 
+## Loro memory limits
+
+Set these environment variables in the process that launches the CLI Worker.
+A running Worker keeps its startup settings. The desktop renderer and its sync
+worker retain their own defaults.
+
+| Variable | Default |
+| --- | --- |
+| `LODY_LORO_WASM_MAX_HEAP_BYTES` | 512 MiB of live allocations |
+| `LODY_LORO_WASM_MAX_LINEAR_BYTES` | 2 GiB of committed linear memory |
+| `LODY_LORO_WASM_HIGH_WATERMARK_BYTES` | 200/512 of the heap limit |
+| `LODY_LORO_WASM_TARGET_WATERMARK_BYTES` | 80% of the high watermark |
+
+Use decimal byte counts with `0 < target < high < heap < linear < 4294967296`.
+The Worker logs a warning and uses all four defaults if any setting is invalid.
+Derived watermarks round down to whole bytes. Leave room for fragmentation and
+transient allocations. Linear memory cannot shrink while the Worker runs.
+
+For example, `LODY_LORO_WASM_MAX_HEAP_BYTES=1073741824 lody start` sets a
+1 GiB heap, starts reclamation at 400 MiB and targets 320 MiB. The linear
+limit remains 2 GiB. The idle sweep still defaults to 75% of each limit.
+`LODY_SESSION_GC_WASM_HEAP_BYTES` and `LODY_SESSION_GC_WASM_LINEAR_BYTES`
+override only those sweep thresholds. Check the Worker's `[wasm-heap]` log
+for the effective limits.
+
 ## Daemon upgrades and autostart
 
 Two V8 OOM exits within thirty minutes pause automatic launches for ten minutes.

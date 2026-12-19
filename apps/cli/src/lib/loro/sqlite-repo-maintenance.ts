@@ -7,7 +7,7 @@ import {
   isMachineDocRoomId,
   parseCodeCollabFileIndexFlockDocId,
 } from '@lody/shared';
-import { LORO_WASM_MAX_HEAP_BYTES } from '@lody/shared/loro-wasm-budget';
+import { LORO_WASM_MAX_HEAP_BYTES } from '@/lib/loro/wasm-budget';
 import type { Logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/format-error';
 import { readVolumeFreeBytes } from '@/lib/machine-disk';

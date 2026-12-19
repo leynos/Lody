@@ -158,6 +158,19 @@ lody daemon stop
 Daemon logs are written under `~/.lody/logs`. Use `lody daemon logs` when startup fails or the UI
 cannot reach the CLI. Use `lody start` instead when you want live foreground output while debugging.
 
+### Loro memory limits
+
+For a large workspace, set `LODY_LORO_WASM_MAX_HEAP_BYTES=1073741824` in the
+CLI Worker's launch environment to raise its live heap from 512 MiB to 1 GiB.
+The linear memory ceiling (`LODY_LORO_WASM_MAX_LINEAR_BYTES`) defaults to 2 GiB.
+Allow extra space above the live heap because linear memory never shrinks.
+
+Reclamation starts at `LODY_LORO_WASM_HIGH_WATERMARK_BYTES` (by default
+200/512 of the heap limit) and aims for `LODY_LORO_WASM_TARGET_WATERMARK_BYTES`
+(80% of that watermark). Use decimal bytes in the order
+`0 < target < high < heap < linear < 4294967296`. Invalid settings produce a
+warning and restore all four defaults. Changes take effect at the next Worker start.
+
 ## Upgrading the CLI
 
 `lody upgrade` upgrades the CLI in place and brings a running daemon onto the new version:

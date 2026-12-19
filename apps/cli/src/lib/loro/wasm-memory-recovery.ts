@@ -1,8 +1,5 @@
 import * as loro from 'loro-crdt';
-import {
-  LORO_WASM_MAX_HEAP_BYTES,
-  LORO_WASM_TARGET_WATERMARK_BYTES,
-} from '@lody/shared/loro-wasm-budget';
+import { LORO_WASM_MAX_HEAP_BYTES, LORO_WASM_TARGET_WATERMARK_BYTES } from '@/lib/loro/wasm-budget';
 import type { Logger } from '@/utils/logger';
 import { formatErrorMessage } from '@/utils/format-error';
 import {

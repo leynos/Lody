@@ -1,6 +1,6 @@
 import type { CliE2eeRemoteActivation } from '@/lib/e2ee/workspace-legacy';
 import { ManagedDaemonUpgradeOptionsSchema } from '@lody/shared';
-import { configureLoroWasmBudget } from '@lody/shared/loro-wasm-budget';
+import { configureLoroWasmBudget } from '@/lib/loro/wasm-budget';
 import { EXIT_CODE_REMOTE_UPGRADE } from '@/lib/machine-lifecycle';
 import {
   confirmManagedProcessTreesGone,
@@ -156,9 +156,9 @@ export const startCommand = new Command('start')
   )
   .option('--auth <credential>', 'Connect with a CLI API key or machine connection token')
   .action(async (options: StartOptions) => {
-    configureLoroWasmBudget();
     createHybridLogger({ level: options.debug ? 'debug' : 'info' });
     const logger = getLogger('start');
+    configureLoroWasmBudget(logger);
     registerProcessExitTrace({ scope: 'start' });
     // Armed before startup work and never stopped: its unref'd worker watches
     // startup and shutdown stalls too, and ends with the process.
