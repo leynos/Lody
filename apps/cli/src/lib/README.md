@@ -253,7 +253,8 @@ provides LocalProjects. See the [decision](../../../../.agents/notes/implemented
   assistant models through shallow scalar/count reads of already-open documents.
   It compares current catalog metadata on each reconciliation so stale overwrites
   are repaired on the next history change or flush.
-  At startup the daemon configures Loro's WASM-wide budget. Reclamation starts
+  At startup the daemon reads the [Loro memory limits](../../README.md#loro-memory-limits)
+  through `loro/wasm-budget.ts`. By default, reclamation starts
   at 200 MiB of live allocations and aims for 160 MiB. Loro checks a 512 MiB
   hard limit on live allocations and a separate 2 GiB limit on linear memory,
   which stays reserved until exit. The daemon logs both. Pressure and

@@ -138,6 +138,12 @@ lody daemon stop
 
 Daemon 的日志会写入 `~/.lody/logs`。如果你正在排查启动问题，可以先用 `lody daemon logs` 查看日志；如果希望直接在当前终端看到实时输出，可以临时使用 `lody start`。
 
+### Loro 内存限制
+
+对于大型工作区，可在 CLI Worker 的启动环境中设置 `LODY_LORO_WASM_MAX_HEAP_BYTES=1073741824`，将实时堆上限从 512 MiB 提高到 1 GiB。线性内存上限（`LODY_LORO_WASM_MAX_LINEAR_BYTES`）默认为 2 GiB。线性内存不会收缩，因此需要在实时堆上限之上留出余量。
+
+达到 `LODY_LORO_WASM_HIGH_WATERMARK_BYTES`（默认为堆上限的 200/512）时开始回收，目标是 `LODY_LORO_WASM_TARGET_WATERMARK_BYTES`（默认为高水位的 80%）。请使用十进制字节数，并保证 `0 < 目标水位 < 高水位 < 堆上限 < 线性内存上限 < 4294967296`。如果设置无效，Worker 会记录警告并对这四项全部使用默认值。更改在 Worker 下次启动时生效。
+
 ## 升级 CLI
 
 `lody upgrade` 会原地升级 CLI，并让正在运行的 daemon 切换到新版本：

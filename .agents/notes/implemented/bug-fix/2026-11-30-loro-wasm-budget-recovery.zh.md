@@ -11,6 +11,8 @@ Translation: current
 
 ## 决定
 
+以下数值是默认值。CLI Worker 启动时可以通过 [Loro 内存限制](../../../../apps/cli/README.md#loro-memory-limits) 覆盖这些设置。渲染进程及其预同步工作线程仍使用共享默认值。
+
 `packages/shared/src/loro-wasm-budget.ts` 导出 `LORO_WASM_MAX_HEAP_BYTES`（512 MiB）和 `LORO_WASM_MAX_LINEAR_BYTES`（2 GiB）。软水位保持 200 和 160 MiB。每个调用方都只拿各指标和它自己的常量比较。渲染进程的 eager-sync worker 使用同一预算。
 
 `readLoroWasmMemoryStats`（`apps/cli/src/lib/loro/wasm-runtime-health.ts`）读取 `globalMemoryStats()`。它取代了 daemon 对 `WebAssembly.Memory` 的读取，以及只在生产 bundle 里使用的 `loro-crdt/bundler/loro_wasm_bg.wasm` 导入和 `__LODY_BUNDLED_LORO_WASM__` 标志，因为 Loro 的这个导出在所有入口都可用。`[wasm-heap]` 日志同时记录两个指标，每个指标按自己的上限在每个阈值警告一次。

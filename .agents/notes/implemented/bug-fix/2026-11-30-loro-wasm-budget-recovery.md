@@ -20,6 +20,10 @@ unchanged, so a single very large working set can still force restarts.
 
 ## Decision
 
+The figures below are defaults. The CLI Worker can override them at startup
+through [Loro memory limits](../../../../apps/cli/README.md#loro-memory-limits).
+The renderer and its eager-sync worker keep the shared defaults.
+
 `packages/shared/src/loro-wasm-budget.ts` exports `LORO_WASM_MAX_HEAP_BYTES` (512 MiB) and
 `LORO_WASM_MAX_LINEAR_BYTES` (2 GiB). The soft watermarks stay at 200 and 160 MiB. Every
 caller compares each metric with its own constant. The renderer's eager-sync worker uses the

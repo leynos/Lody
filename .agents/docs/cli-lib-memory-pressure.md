@@ -71,25 +71,26 @@ a day on an idle daemon.
 
 Loro runs in one 32-bit WebAssembly instance, and every Session doc the daemon caches lives
 there. None of the host signals above see it: a 128 GiB Linux host filled it with no host or
-cgroup pressure. `configureLoroWasmBudget` (`packages/shared/src/loro-wasm-budget.ts`) sets
-two separate hard limits: 512 MiB of live heap (`LORO_WASM_MAX_HEAP_BYTES`) and 2 GiB of
-linear memory (`LORO_WASM_MAX_LINEAR_BYTES`). Loro starts its own reclamation at 200 MiB and
+cgroup pressure. The CLI resolves the
+[Worker budget](../../apps/cli/README.md#loro-memory-limits) once in
+`apps/cli/src/lib/loro/wasm-budget.ts`. The shared defaults set two separate hard limits: 512 MiB of live heap (`LORO_WASM_MAX_HEAP_BYTES`) and 2 GiB of
+linear memory (`LORO_WASM_MAX_LINEAR_BYTES`). By default, Loro starts its own reclamation at 200 MiB and
 aims for 160 MiB.
 
 The two metrics behave differently, so each is compared only with its own limit. Live heap
 (`globalMemoryStats().allocatedHeapBytes`) shrinks when docs unload. Linear memory
 (`wasmLinearMemoryBytes`) is a high-water mark that never shrinks, and Loro rejects a growing
 operation once it is past its ceiling. The idle sweep reads both through
-`readLoroWasmMemoryStats`. When live heap reaches `wasmPressureHeapBytes` (384 MiB) or linear
-memory reaches `wasmPressureLinearBytes` (1.5 GiB), the sweep hands over to the process-wide
+`readLoroWasmMemoryStats`. When live heap reaches `wasmPressureHeapBytes` (default 384 MiB) or linear
+memory reaches `wasmPressureLinearBytes` (default 1.5 GiB), the sweep hands over to the process-wide
 recovery in `lib/loro/wasm-memory-recovery.ts`. Recovery runs `evictIdleForWasmPressure` on
 every hosted workspace, which collects sessions idle for `wasmPressureIdleTimeoutMs`
 (2 minutes) with the idle sweep's eligibility rules, then calls `reclaimGlobalMemory`. A
 global-budget `MemoryLimitExceeded` from a doc open or an ACP flush starts the same pass
 immediately, followed by `tryReclaimGlobalToBudget`. None of this refuses a turn.
 
-Two states cannot recover inside the process: linear memory past 2 GiB, and a live heap still
-over 512 MiB after the pass. Either one requests a restart, once per process. When a supervisor
+Two states cannot recover inside the process: linear memory past its ceiling, and a live heap still
+over its configured budget after the pass. Either one requests a restart, once per process. When a supervisor
 will relaunch the Worker (daemon runner, which systemd and launchd start, or Electron),
 `start.ts` stops admitting turns, waits for running turns (5 minutes past the linear ceiling,
 30 seconds over the heap limit), and then runs the ordinary shutdown with exit code 1. A
